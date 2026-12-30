@@ -1,12 +1,114 @@
-# Список российских приложений для Android (на базе legiz-ru/mihomo-rule-sets)
+# Список российских приложений (на базе legiz-ru/mihomo-rule-sets)
 # Формат: Mihomo rule-provider (behavior: classical)
 #
-# Примечания:
-# - Android: PROCESS-NAME соответствует имени пакета приложения (Application ID).
-# - iOS:     PROCESS-NAME не поддерживается (ограничение Apple NetworkExtension).
+# Примечания по платформам:
+# - Windows:       Имя исполняемого файла (.exe).
+# - Linux / macOS: Имя нативного бинарника (или бинарника внутри .app/Contents/MacOS/).
+# - Android:       Имя пакета приложения (Application ID).
+# - iOS:           PROCESS-NAME не поддерживается (ограничение Apple NetworkExtension).
 # - В Mihomo сравнение PROCESS-NAME регистронезависимо.
+#
+# Примечание: Браузеры (Яндекс Браузер и др.) и антивирусы (Kaspersky и др.) намеренно не включены,
+# чтобы не направлять весь веб-трафик пользователя в обход прокси.
 
 payload:
+  # === Desktop (Windows / Linux / macOS) ===
+
+  # Яндекс Музыка
+  - PROCESS-NAME,Яндекс Музыка.exe # Windows
+  - PROCESS-NAME,Yandex Music.exe # Windows
+  - PROCESS-NAME,YandexMusic.exe # Windows
+  - PROCESS-NAME,Y.Music.exe # Windows
+  - PROCESS-NAME,Яндекс Музыка # macOS
+  - PROCESS-NAME,Yandex Music # macOS
+  - PROCESS-NAME,yandex-music # Linux
+
+  # Яндекс Диск
+  - PROCESS-NAME,YandexDisk.exe # Windows
+  - PROCESS-NAME,YandexDisk2.exe # Windows
+  - PROCESS-NAME,YandexDisk3.exe # Windows
+  - PROCESS-NAME,YandexDisk4.exe # Windows
+  - PROCESS-NAME,YandexDiskStarter.exe # Windows
+  - PROCESS-NAME,YandexDiskScreenshotEditor.exe # Windows
+  - PROCESS-NAME,Yandex.Disk # macOS
+  - PROCESS-NAME,Yandex.Disk.2 # macOS
+  - PROCESS-NAME,Yandex Disk # macOS
+  - PROCESS-NAME,yandex-disk # Linux
+
+  # Яндекс Телемост
+  - PROCESS-NAME,YandexTelemost.exe # Windows
+  - PROCESS-NAME,Yandex Telemost # macOS
+
+  # Яндекс Мессенджер
+  - PROCESS-NAME,YandexMessenger.exe # Windows
+  - PROCESS-NAME,Yandex Messenger # macOS
+  - PROCESS-NAME,yandex-messenger # Linux
+
+  # VK Мессенджер / VK Звонки / VK Teams
+  - PROCESS-NAME,vk-messenger.exe # Windows
+  - PROCESS-NAME,VK Messenger.exe # Windows
+  - PROCESS-NAME,VK Messenger # macOS
+  - PROCESS-NAME,vk-messenger # Linux
+  - PROCESS-NAME,vk-calls.exe # Windows
+  - PROCESS-NAME,vk-rooms.exe # Windows
+  - PROCESS-NAME,VK Calls # macOS
+  - PROCESS-NAME,vk-calls # Linux
+  - PROCESS-NAME,vkteams.exe # Windows
+  - PROCESS-NAME,VK Teams # macOS
+  - PROCESS-NAME,vkteams # Linux
+
+  # MAX (VK / OneMe)
+  - PROCESS-NAME,MAX.exe # Windows
+  - PROCESS-NAME,MAX # Linux/macOS
+
+  # VK Play Игровой центр
+  - PROCESS-NAME,GameCenter.exe # Windows
+  - PROCESS-NAME,GameCenter # macOS
+
+  # Диск-О: / Облако Mail.ru
+  - PROCESS-NAME,Disko.exe # Windows
+  - PROCESS-NAME,Disk-O.exe # Windows
+  - PROCESS-NAME,CloudMail.exe # Windows
+  - PROCESS-NAME,CloudMailRu.exe # Windows
+  - PROCESS-NAME,CloudRunner.exe # Windows
+  - PROCESS-NAME,Disk-O # macOS
+
+  # 2ГИС
+  - PROCESS-NAME,grym.exe # Windows
+
+  # Контур.Толк
+  - PROCESS-NAME,kontur-talk.exe # Windows
+  - PROCESS-NAME,Kontur Talk # macOS
+  - PROCESS-NAME,kontur-talk # Linux/macOS
+
+  # МТС Линк (Webinar)
+  - PROCESS-NAME,mts-link.exe # Windows
+  - PROCESS-NAME,link-chats-desktop.exe # Windows
+  - PROCESS-NAME,MTS Link # macOS
+  - PROCESS-NAME,Link Chats # macOS
+  - PROCESS-NAME,mts-link # Linux
+  - PROCESS-NAME,link-chats-desktop # Linux
+
+  # SaluteJazz (Сбер)
+  - PROCESS-NAME,Jazz Desktop.exe # Windows
+  - PROCESS-NAME,salutejazz.exe # Windows
+  - PROCESS-NAME,Jazz Desktop # macOS
+  - PROCESS-NAME,SaluteJazz # macOS/Linux
+  - PROCESS-NAME,salute-jazz # Linux
+
+  # TrueConf
+  - PROCESS-NAME,TrueConf.exe # Windows
+  - PROCESS-NAME,TrueConf # Linux/macOS
+
+  # Пачка / Compass / eXpress
+  - PROCESS-NAME,Pachca.exe # Windows
+  - PROCESS-NAME,Pachca # Linux/macOS
+  - PROCESS-NAME,Compass.exe # Windows
+  - PROCESS-NAME,Compass # Linux/macOS
+  - PROCESS-NAME,eXpress.exe # Windows
+  - PROCESS-NAME,eXpress # Linux/macOS
+
+  # === Android (пакеты приложений) ===
   - PROCESS-NAME,air.ru.obi.mobile
   - PROCESS-NAME,az.vtb.android
   - PROCESS-NAME,biz.dealnote.messenger
