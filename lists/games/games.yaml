@@ -1,0 +1,237 @@
+# Адаптированный набор правил для игр
+#
+# Примечания по платформам:
+# - Windows:        Имя исполняемого файла (.exe).
+# - Linux / macOS:  Имя нативного бинарника (обычно без .exe, либо имя бинарника
+#                   внутри .app/Contents/MacOS/).
+#                   ВАЖНО про Wine/Proton/CrossOver: Mihomo на Linux читает
+#                   proc/<pid>/exe (на macOS — proc_pidpath),
+#                   поэтому игры через Proton/Wine часто определяются как
+#                   wine64-preloader / wine-preloader / wine64,
+#                   а не по Windows-имени .exe. Эти общие процессы сюда не
+#                   добавлены, чтобы не задевать неигровой софт.
+# - Android:        Имя пакета приложения (Application ID, например
+#                   com.mojang.minecraftpe).
+# - iOS:            Apple NetworkExtension не передаёт имена процессов/Bundle
+#                   ID в VPN-туннель, поэтому PROCESS-NAME на iOS не работает —
+#                   там применяются только DOMAIN/IP-правила.
+#
+# Примечание: В Mihomo правила PROCESS-NAME и PROCESS-NAME-REGEX
+#             регистронезависимы.
+
+payload:
+  # Unreal Engine games (Windows / Linux / macOS, включая нативный Wuthering Waves на macOS)
+  - PROCESS-NAME-REGEX,(?i).*(Win64|Linux|Mac)-Shipping.*
+
+  # Aimbeast
+  - PROCESS-NAME-REGEX,Aimbeast.*
+
+  # Among Us
+  - PROCESS-NAME,Among Us.exe # Windows
+  - PROCESS-NAME,Among Us # macOS (Apple Silicon / iPadOS app)
+  - PROCESS-NAME,com.innersloth.spacemafia # Android
+
+  # Apex Legends
+  - PROCESS-NAME,ApexLauncher.exe # Windows (Launcher)
+  - PROCESS-NAME,r5apex.exe # Windows (DX11)
+  - PROCESS-NAME,r5apex_dx12.exe # Windows (DX12)
+
+  # Arena Breakout: Infinite / Mobile
+  - PROCESS-NAME,UAGame.exe # Windows (Arena Breakout: Infinite)
+  - PROCESS-NAME,com.proximabeta.mf.uamo # Android (Global)
+  - PROCESS-NAME,com.proximabeta.mf.liteuamo # Android (Lite)
+
+  # AstrumPlay
+  - PROCESS-NAME-REGEX,(?i)^AstrumPlay
+
+  # BattleBit Remastered
+  - PROCESS-NAME-REGEX,BattleBit.*
+
+  # Content Warning
+  - PROCESS-NAME,Content Warning.exe # Windows
+
+  # Counter-Strike 2
+  - PROCESS-NAME,cs2.exe # Windows
+  - PROCESS-NAME,cs2 # Linux
+
+  # Dead by Daylight
+  - PROCESS-NAME-REGEX,DeadByDaylight.*
+
+  # Deadlock
+  - PROCESS-NAME,deadlock.exe # Windows
+
+  # Dota 2
+  - PROCESS-NAME,dota2.exe # Windows
+  - PROCESS-NAME,dota2 # Linux/macOS
+
+  # Escape from Tarkov
+  - PROCESS-NAME,BsgLauncher.exe # Windows (EFT Launcher)
+  - PROCESS-NAME-REGEX,EscapeFromTarkov.* # Windows (EFT, Arena, BattlEye)
+
+  # Euro Truck Simulator 2 / American Truck Simulator
+  - PROCESS-NAME,eurotrucks2.exe # Windows
+  - PROCESS-NAME,eurotrucks2 # Linux/macOS
+  - PROCESS-NAME,amtrucks.exe # Windows
+  - PROCESS-NAME,amtrucks # Linux/macOS
+
+  # FragPunk
+  - PROCESS-NAME,FragPunk.exe # Windows
+
+  # GTA V (Online + RP-клиенты)
+  - PROCESS-NAME-REGEX,.*GTA5.* # Windows (GTA V / Online)
+  - PROCESS-NAME,altv.exe # Windows (alt:V / Majestic RP)
+  - PROCESS-NAME,altv-webengine.exe # Windows (alt:V webengine)
+  - PROCESS-NAME,FiveM.exe # Windows (FiveM)
+  - PROCESS-NAME-REGEX,(?i).*ragemp.* # Windows (RageMP)
+  - PROCESS-NAME-REGEX,(?i).*Majestic.* # Windows (Majestic RP)
+  - PROCESS-NAME-REGEX,(?i).*Rockstar.* # Windows (Rockstar Games Launcher)
+  - PROCESS-NAME-REGEX,(?i).*SocialClub.* # Windows (Rockstar Social Club)
+
+  # Half-Life 2
+  - PROCESS-NAME,hl2.exe # Windows
+  - PROCESS-NAME,hl2_linux # Linux
+  - PROCESS-NAME,hl2_osx # macOS (legacy / community 64-bit builds)
+
+  # HELLDIVERS 2
+  - PROCESS-NAME,helldivers2.exe # Windows
+  - PROCESS-NAME,crs-handler.exe # Windows (Crash reports)
+
+  # HoYoverse (Genshin Impact, Zenless Zone Zero, Honkai: Star Rail, Honkai Impact 3rd)
+  - PROCESS-NAME,GenshinImpact.exe # Windows
+  - PROCESS-NAME,ZenlessZoneZero.exe # Windows
+  - PROCESS-NAME,StarRail.exe # Windows
+  - PROCESS-NAME,BH3.exe # Windows (Honkai Impact 3rd)
+  - PROCESS-NAME,ZFGameBrowser.exe # Windows (In-game webview)
+  - PROCESS-NAME,HYUpdater.exe # Windows (HoYoPlay)
+  - PROCESS-NAME,HYPHelper.exe # Windows (HoYoPlay)
+  - PROCESS-NAME,HYP.exe # Windows (HoYoPlay)
+  - PROCESS-NAME,Honkai Impact 3rd # macOS (App Store)
+  - PROCESS-NAME,com.miHoYo.GenshinImpact # Android (Genshin Impact)
+  - PROCESS-NAME,com.HoYoverse.Nap # Android (Zenless Zone Zero)
+  - PROCESS-NAME,com.HoYoverse.hkrpgoversea # Android (Honkai: Star Rail)
+  - PROCESS-NAME,com.miHoYo.bh3global # Android (Honkai Impact 3rd Global)
+  - PROCESS-NAME,com.miHoYo.bh3oversea # Android (Honkai Impact 3rd SEA)
+
+  # Hunt: Showdown
+  - PROCESS-NAME,HuntGame.exe # Windows
+
+  # Marvel Rivals
+  - PROCESS-NAME,MarvelRivals_Launcher.exe # Windows (Launcher)
+  - PROCESS-NAME,Marvel-Win64-Shipping.exe # Windows
+
+  # MIMESIS
+  - PROCESS-NAME,MIMESIS.exe # Windows
+
+  # Minecraft
+  - PROCESS-NAME,javaw.exe # Windows (Java Edition — осторожно: затронет все GUI Java-приложения)
+  - PROCESS-NAME,java # Linux/macOS (Java Edition — осторожно: затронет все Java-приложения)
+  - PROCESS-NAME,Minecraft.exe # Windows (Launcher / Bedrock)
+  - PROCESS-NAME,Minecraft.Windows.exe # Windows (Bedrock Edition UWP)
+  - PROCESS-NAME,mcpelauncher-client # Linux/macOS (Bedrock via mcpelauncher)
+  - PROCESS-NAME,com.mojang.minecraftpe # Android (Bedrock Edition)
+  - PROCESS-NAME,net.kdt.pojavlaunch # Android (PojavLauncher / Java Edition)
+
+  # osu!
+  - PROCESS-NAME,osu!.exe # Windows
+  - PROCESS-NAME,osu! # Linux/macOS (osu!lazer)
+  - PROCESS-NAME,sh.ppy.osulazer # Android (osu!lazer)
+
+  # Overwatch 2 / Battle.net
+  - PROCESS-NAME,Overwatch.exe # Windows
+  - PROCESS-NAME,Battle.net.exe # Windows
+  - PROCESS-NAME,BlizzardBrowser.exe # Windows
+  - PROCESS-NAME,Battle.net # macOS
+  - PROCESS-NAME,BlizzardBrowser # macOS
+
+  # Party Animals
+  - PROCESS-NAME,PartyAnimals.exe # Windows
+
+  # PEAK
+  - PROCESS-NAME,PEAK.exe # Windows
+
+  # Phasmophobia
+  - PROCESS-NAME,Phasmophobia.exe # Windows
+
+  # PUBG (PC / Mobile)
+  - PROCESS-NAME,ExecPubg.exe # Windows (Launcher)
+  - PROCESS-NAME-REGEX,TslGame.* # Windows (Game, BattlEye, Anti-Cheat)
+  - PROCESS-NAME,com.tencent.ig # Android (PUBG Mobile Global)
+  - PROCESS-NAME,com.pubg.krmobile # Android (PUBG Mobile KR/JP)
+  - PROCESS-NAME,com.vng.pubgmobile # Android (PUBG Mobile VN)
+  - PROCESS-NAME,com.rekoo.pubgm # Android (PUBG Mobile TW)
+
+  # Quaver
+  - PROCESS-NAME,Quaver.exe # Windows
+  - PROCESS-NAME,Quaver # Linux/macOS
+
+  # Rainbow Six Siege / Mobile
+  - PROCESS-NAME,RainbowSix.exe # Windows
+  - PROCESS-NAME,RainbowSix_Vulkan.exe # Windows (Vulkan)
+  - PROCESS-NAME,RainbowSix_BE.exe # Windows (BattlEye)
+  - PROCESS-NAME,com.ubisoft.rainbowsixmobile.r6.fps.pvp.shooter # Android (Rainbow Six Mobile)
+
+  # Rust
+  - PROCESS-NAME-REGEX,(?i).*RustClient.* # Windows
+  - PROCESS-NAME,Rust # macOS (RustClient.app/Contents/MacOS/Rust)
+
+  # Steam
+  - PROCESS-NAME,steam.exe # Windows
+  - PROCESS-NAME,steamwebhelper.exe # Windows (Embedded browser / UI)
+  - PROCESS-NAME,steamservice.exe # Windows (Steam Client Service)
+  - PROCESS-NAME,GameOverlayUI.exe # Windows (Steam Overlay)
+  - PROCESS-NAME,steam # Linux
+  - PROCESS-NAME,steam_osx # macOS
+  - PROCESS-NAME,steamwebhelper # Linux/macOS (Embedded browser / UI)
+  - PROCESS-NAME,Steam Helper # macOS (CEF Helper)
+  - PROCESS-NAME,gameoverlayui # Linux/macOS (Steam Overlay)
+  - PROCESS-NAME,com.valvesoftware.android.steam.community # Android (Steam Mobile)
+  - PROCESS-NAME,com.valvesoftware.steamlink # Android (Steam Link)
+  - PROCESS-NAME,com.valvesoftware.android.steam.friendsui # Android (Steam Chat)
+
+  # Team Fortress 2
+  - PROCESS-NAME,tf.exe # Windows (32-bit)
+  - PROCESS-NAME,tf_win64.exe # Windows (64-bit)
+  - PROCESS-NAME,tf_linux64 # Linux (64-bit)
+
+  # THE FINALS
+  - PROCESS-NAME,Discovery.exe # Windows
+  - PROCESS-NAME,Discovery-d.exe # Windows
+
+  # Umamusume: Pretty Derby
+  - PROCESS-NAME,UmamusumePrettyDerby.exe # Windows
+  - PROCESS-NAME,com.cygames.umamusume # Android (Global)
+  - PROCESS-NAME,jp.co.cygames.umamusume # Android (JP)
+
+  # Valorant
+  - PROCESS-NAME,VALORANT-Win64-Shipping.exe # Windows
+
+  # Wuthering Waves
+  - PROCESS-NAME,Wuthering Waves.exe # Windows
+  - PROCESS-NAME,KRWebView.exe # Windows (In-game webview)
+  - PROCESS-NAME,KRSDKExternal.exe # Windows
+  - PROCESS-NAME,Wuthering Waves # macOS (App bundle binary)
+  - PROCESS-NAME,Client-Mac-Shipping # macOS (UE binary)
+  - PROCESS-NAME,com.kurogame.wutheringwaves.global # Android (Global)
+
+  # Античиты (Windows)
+  - PROCESS-NAME,start_protected_game.exe # EAC (Apex, THE FINALS и др.)
+  - PROCESS-NAME,BattleBitEAC.exe # BattleBit EAC
+  - PROCESS-NAME,EasyAntiCheat.exe # Easy Anti-Cheat
+  - PROCESS-NAME,EasyAntiCheat_EOS.exe # Easy Anti-Cheat (EOS)
+  - PROCESS-NAME-REGEX,(?i).*Vanguard.* # Riot Vanguard (Valorant, LoL)
+  - PROCESS-NAME,vgc.exe # Riot Vanguard
+  - PROCESS-NAME,vgm.exe # Riot Vanguard
+  - PROCESS-NAME,faceitservice.exe # FACEIT Anti-Cheat
+  - PROCESS-NAME,faceitclient.exe # FACEIT Client
+  - PROCESS-NAME,SGuard64.exe # Anti-Cheat Expert (ACE)
+  - PROCESS-NAME,SGuardSvc64.exe # Anti-Cheat Expert (ACE)
+  - PROCESS-NAME,SGuardUpdate64.exe # Anti-Cheat Expert (ACE)
+  - PROCESS-NAME,ACE-Service64.exe # Anti-Cheat Expert (ACE)
+
+  # Игровые сервисы (кроссплатформенно, в т.ч. iOS/Android)
+  # FACEIT
+  - DOMAIN-SUFFIX,faceit.com
+  - DOMAIN-SUFFIX,faceit-cdn.net
+
+  # CyberShoke
+  - DOMAIN-SUFFIX,cybershoke.net
