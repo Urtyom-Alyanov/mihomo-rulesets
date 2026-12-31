@@ -1,0 +1,95 @@
+name: Build and Release Mihomo Rulesets
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-rulesets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate rulesets (PR)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/build.py --validate-only
+
+      - name: Download latest Mihomo binary
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/MetaCubeX/mihomo/releases/latest \
+            | jq -r .tag_name)
+          echo "Downloading Mihomo ${TAG}..."
+          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://github.com/MetaCubeX/mihomo/releases/download/${TAG}/mihomo-linux-amd64-${TAG}.gz" \
+            | gunzip > /tmp/mihomo
+          chmod +x /tmp/mihomo
+          sudo mv /tmp/mihomo /usr/local/bin/mihomo
+          mihomo -v
+
+      - name: Build rulesets
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/build.py --output dist
+
+      - name: Publish rolling 'latest' GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest"
+          TITLE="Latest Mihomo Rulesets"
+          NOTES_FILE="dist/RELEASE_NOTES.md"
+
+          # Collect asset files (exclude release notes)
+          mapfile -t ASSETS < <(find dist -maxdepth 1 -type f ! -name 'RELEASE_NOTES.md' | sort)
+          if [ "${#ASSETS[@]}" -eq 0 ]; then
+            echo "No assets built in dist/" >&2
+            exit 1
+          fi
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            # Delete stale assets that are no longer built
+            mapfile -t EXISTING < <(gh release view "${TAG}" --json assets --jq '.assets[].name')
+            for existing in "${EXISTING[@]}"; do
+              if [ ! -f "dist/${existing}" ]; then
+                echo "Removing stale release asset: ${existing}"
+                gh release delete-asset "${TAG}" "${existing}" --yes
+              fi
+            done
+
+            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
+            gh release edit "${TAG}" \
+              --title "${TITLE}" \
+              --notes-file "${NOTES_FILE}" \
+              --latest
+          else
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --title "${TITLE}" \
+              --notes-file "${NOTES_FILE}" \
+              --latest
+          fi

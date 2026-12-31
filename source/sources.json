@@ -1,0 +1,34 @@
+{
+  "rulesets": [
+    {
+      "name": "itdoginfo-inside-russia",
+      "behavior": "domain",
+      "enabled": false,
+      "urls": [
+        "https://raw.githubusercontent.com/itdoginfo/allow-domains/main/Russia/inside-raw.lst"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "re-filter-domains",
+      "behavior": "domain",
+      "enabled": false,
+      "urls": [
+        "https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/domains_all.lst"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "re-filter-ip",
+      "behavior": "ipcidr",
+      "enabled": false,
+      "urls": [
+        "https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/ipsum.lst"
+      ],
+      "include": [],
+      "exclude": []
+    }
+  ]
+}
