@@ -17,7 +17,15 @@
 
 ### 2. Внешние и составные списки (`sources.json`)
 
-В [sources.json](sources.json) можно подключать внешние списки по URL и комбинировать их с локальными файлами `include` / `exclude`. Чтобы активировать готовый пример, поменяй `"enabled": false` на `true`.
+В [sources.json](sources.json) описываются внешние источники (поддерживаются текстовые `.txt`/`.lst`, Mihomo `.yaml` и sing-box `.json` rule-sets). Доступные поля записи:
+
+- `name` — имя выходного набора (`<name>.yaml`, `<name>.list`, `<name>.mrs`).
+- `behavior` — `domain` или `ipcidr`.
+- `enabled` — `true` / `false`.
+- `urls` — список URL (одинаковые URL кэшируются в рамках одной сборки).
+- `filter_regex` *(опционально)* — регулярка для фильтрации записей из `urls`.
+- `include` / `exclude` — пути к локальным файлам дополнений и исключений.
+- `include_entries` / `exclude_entries` *(опционально)* — встроенные списки дополнений/исключений прямо в JSON.
 
 ### Локальная проверка
 
@@ -25,6 +33,6 @@
 # Только валидация lists/ и локальных исходников source/
 python3 scripts/build.py --validate-only
 
-# Сборка без компиляции .mrs и без скачивания внешних URL
-python3 scripts/build.py --no-mrs --no-remote
+# Полная сборка всех источников без компиляции .mrs
+python3 scripts/build.py --no-mrs
 ```

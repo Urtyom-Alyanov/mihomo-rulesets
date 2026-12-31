@@ -1,9 +1,21 @@
 {
   "rulesets": [
     {
+      "name": "ru-bundle",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/itdoginfo/allow-domains/main/Russia/inside-raw.lst",
+        "https://community.antifilter.download/list/domains.lst",
+        "https://raw.githubusercontent.com/legiz-ru/sb-rule-sets/main/no-russia-hosts.json"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
       "name": "itdoginfo-inside-russia",
       "behavior": "domain",
-      "enabled": false,
+      "enabled": true,
       "urls": [
         "https://raw.githubusercontent.com/itdoginfo/allow-domains/main/Russia/inside-raw.lst"
       ],
@@ -11,9 +23,39 @@
       "exclude": []
     },
     {
+      "name": "antifilter-community",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://community.antifilter.download/list/domains.lst"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "no-russia-hosts",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/legiz-ru/sb-rule-sets/main/no-russia-hosts.json"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "rknasnblock",
+      "behavior": "ipcidr",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/legiz-ru/mihomo-rule-sets/main/ru-bundle/rknasnblock.list"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
       "name": "re-filter-domains",
       "behavior": "domain",
-      "enabled": false,
+      "enabled": true,
       "urls": [
         "https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/domains_all.lst"
       ],
@@ -23,9 +65,150 @@
     {
       "name": "re-filter-ip",
       "behavior": "ipcidr",
-      "enabled": false,
+      "enabled": true,
       "urls": [
         "https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/ipsum.lst"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "re-filter-ech",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://github.com/Akiyamov/singbox-ech-list/releases/latest/download/domains_ech.lst"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "re-filter-noech",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://github.com/Akiyamov/singbox-ech-list/releases/latest/download/domains_noech.lst"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "category-ban-ru",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://community.antifilter.download/list/domains.lst",
+        "https://raw.githubusercontent.com/1andrevich/Re-filter-lists/main/domains_all.lst"
+      ],
+      "filter_regex": "\\.(ru|su|xn--80adxhks|xn--80asehdb|xn--80aswg|xn--c1avg|xn--d1acj3b|xn--p1acf|xn--p1ai)$",
+      "include_entries": [
+        "jut.su",
+        "seasonvar.ru",
+        "lib.social",
+        "kemono.su",
+        "kara.su",
+        "habr.com",
+        "4pda.to"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "ru-mobile-whitelist-domains",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/hxehex/russia-mobile-internet-whitelist/main/whitelist.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "ru-mobile-whitelist-ip",
+      "behavior": "ipcidr",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/hxehex/russia-mobile-internet-whitelist/main/cidrwhitelist.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "oisd-small",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/sjhgvr/oisd/main/domainswild2_small.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "oisd-big",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/sjhgvr/oisd/main/domainswild2_big.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "oisd-nsfw-small",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/sjhgvr/oisd/main/domainswild2_nsfw_small.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "oisd-nsfw-big",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/sjhgvr/oisd/main/domainswild2_nsfw.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "bld-agregator",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/m0zgen/bld-agregator/data/blocklist.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "discord-voice-ip",
+      "behavior": "ipcidr",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/GhostRooter0953/discord-voice-ips/master/voice_domains/discord-voice-ip-list"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "torrent-websites",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/sakib-m/Pi-hole-Torrent-Blocklist/main/all-torrent-websites.txt"
+      ],
+      "include": [],
+      "exclude": []
+    },
+    {
+      "name": "torrent-trackers",
+      "behavior": "domain",
+      "enabled": true,
+      "urls": [
+        "https://raw.githubusercontent.com/sakib-m/Pi-hole-Torrent-Blocklist/main/all-torrent-trackers.txt"
       ],
       "include": [],
       "exclude": []

@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -22,6 +23,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 LISTS_DIR = REPO_ROOT / "lists"
 SOURCE_DIR = REPO_ROOT / "source"
 SOURCES_JSON = SOURCE_DIR / "sources.json"
+
+_URL_CACHE: dict[str, str] = {}
 
 VALID_CLASSICAL_TYPES = {
     "DOMAIN",
@@ -141,22 +144,67 @@ def validate_classical_yaml(path: Path) -> int:
     return count
 
 
-def fetch_url(url: str) -> str:
+def fetch_url(url: str, retries: int = 3) -> str:
+    if url in _URL_CACHE:
+        return _URL_CACHE[url]
+
     headers = {"User-Agent": "mihomo-rulesets-builder/1.0"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token and ("github.com" in url or "githubusercontent.com" in url):
         headers["Authorization"] = f"Bearer {token}"
 
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.read().decode("utf-8", errors="replace")
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"Failed to fetch {url}: {exc}") from exc
+    last_err: Exception | None = None
+    for attempt in range(1, retries + 1):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = resp.read().decode("utf-8", errors="replace")
+                _URL_CACHE[url] = data
+                return data
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_err = exc
+            if attempt < retries:
+                time.sleep(2 * attempt)
+
+    raise RuntimeError(f"Failed to fetch {url} after {retries} attempts: {last_err}") from last_err
 
 
-def parse_raw_entries(text: str) -> list[str]:
-    """Parse entries from plain .txt/.lst or Mihomo YAML payload files."""
+def _extract_singbox_rules(obj: object, behavior: str | None) -> list[str]:
+    entries: list[str] = []
+    if not isinstance(obj, dict):
+        return entries
+
+    def walk_rule(rule: dict) -> None:
+        if behavior in (None, "domain"):
+            for d in rule.get("domain", []) or []:
+                entries.append(f"={d}")
+            for d in rule.get("domain_suffix", []) or []:
+                entries.append(str(d))
+        if behavior in (None, "ipcidr"):
+            for cidr in rule.get("ip_cidr", []) or []:
+                entries.append(str(cidr))
+        for nested in rule.get("rules", []) or []:
+            if isinstance(nested, dict):
+                walk_rule(nested)
+
+    for rule in obj.get("rules", []) or []:
+        if isinstance(rule, dict):
+            walk_rule(rule)
+    return entries
+
+
+def parse_raw_entries(text: str, behavior: str | None = None) -> list[str]:
+    """Parse entries from plain .txt/.lst, Mihomo YAML payload, or sing-box JSON rule-sets."""
+    stripped_doc = text.lstrip()
+    if stripped_doc.startswith("{"):
+        try:
+            parsed = json.loads(stripped_doc)
+        except json.JSONDecodeError:
+            pass
+        else:
+            if isinstance(parsed, dict) and "rules" in parsed:
+                return _extract_singbox_rules(parsed, behavior)
+
     entries: list[str] = []
     for raw in text.splitlines():
         line = strip_inline_comment(raw).strip()
@@ -177,7 +225,7 @@ def parse_raw_entries(text: str) -> list[str]:
 def normalize_domain_entry(raw: str, default_suffix: bool = True) -> str:
     """Normalize a domain rule to Mihomo domain behavior syntax.
 
-    Prefix '=' forces exact domain match (no '+.').
+    Prefix '=' or 'full:' forces exact domain match (no '+.').
     """
     entry = raw.strip().lower()
     exact = False
@@ -199,7 +247,6 @@ def normalize_domain_entry(raw: str, default_suffix: bool = True) -> str:
     if not exact and default_suffix and not entry.startswith((".", "+.")):
         entry = f"+.{entry}"
 
-    # Validate format (allow punycode / ASCII labels)
     check = entry
     if check.startswith("+."):
         check = check[2:]
@@ -212,9 +259,14 @@ def normalize_domain_entry(raw: str, default_suffix: bool = True) -> str:
     return entry
 
 
-def normalize_ipcidr_entries(raw_entries: Iterable[str], strict: bool = True) -> list[str]:
+def normalize_ipcidr_entries(
+    raw_entries: Iterable[str],
+    strict: bool = True,
+    label: str = "",
+) -> list[str]:
     v4: list[ipaddress.IPv4Network] = []
     v6: list[ipaddress.IPv6Network] = []
+    skipped = 0
     for raw in raw_entries:
         item = raw.strip()
         if item.lower().startswith(("ip-cidr,", "ip-cidr6,")):
@@ -226,12 +278,16 @@ def normalize_ipcidr_entries(raw_entries: Iterable[str], strict: bool = True) ->
         except ValueError:
             if strict:
                 raise
-            print(f"[WARN] skipping invalid ipcidr entry: {raw!r}", file=sys.stderr)
+            skipped += 1
             continue
         if isinstance(net, ipaddress.IPv4Network):
             v4.append(net)
         else:
             v6.append(net)
+
+    if skipped:
+        prefix = f"'{label}': " if label else ""
+        print(f"[WARN] {prefix}skipped {skipped} invalid ipcidr entries", file=sys.stderr)
 
     collapsed_v4 = [str(n) for n in ipaddress.collapse_addresses(v4)]
     collapsed_v6 = [str(n) for n in ipaddress.collapse_addresses(v6)]
@@ -243,6 +299,7 @@ def normalize_domain_entries(
     excludes: Iterable[str] = (),
     default_suffix: bool = True,
     strict: bool = True,
+    label: str = "",
 ) -> list[str]:
     excluded: set[str] = set()
     for ex in excludes:
@@ -255,18 +312,23 @@ def normalize_domain_entries(
             excluded.add(f"+.{ex_clean}")
 
     result: set[str] = set()
+    skipped = 0
     for raw in raw_entries:
         try:
             norm = normalize_domain_entry(raw, default_suffix=default_suffix)
         except ValueError:
             if strict:
                 raise
-            print(f"[WARN] skipping invalid domain entry: {raw!r}", file=sys.stderr)
+            skipped += 1
             continue
         bare = norm.lstrip("+").lstrip(".")
         if norm in excluded or bare in excluded:
             continue
         result.add(norm)
+
+    if skipped:
+        prefix = f"'{label}': " if label else ""
+        print(f"[WARN] {prefix}skipped {skipped} invalid domain entries", file=sys.stderr)
 
     return sorted(result)
 
@@ -289,7 +351,7 @@ def write_domain_or_ipcidr_outputs(
 
     if mihomo_bin:
         mrs_path = output_dir / f"{name}.mrs"
-        cmd = [mihomo_bin, "convert-ruleset", behavior, "yaml", str(yaml_path), str(mrs_path)]
+        cmd = [mihomo_bin, "convert-ruleset", behavior, "text", str(list_path), str(mrs_path)]
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(
@@ -425,11 +487,11 @@ def main() -> int:
     # 2. Validate and build local source/**/*.domain.txt and *.ipcidr.txt
     for name, behavior, path in collect_local_source_files():
         register_name(name, str(path.relative_to(REPO_ROOT)))
-        raw_entries = parse_raw_entries(path.read_text(encoding="utf-8"))
+        raw_entries = parse_raw_entries(path.read_text(encoding="utf-8"), behavior=behavior)
         if behavior == "domain":
-            entries = normalize_domain_entries(raw_entries)
+            entries = normalize_domain_entries(raw_entries, label=name)
         else:
-            entries = normalize_ipcidr_entries(raw_entries)
+            entries = normalize_ipcidr_entries(raw_entries, label=name)
 
         if not entries:
             raise ValueError(f"{path.relative_to(REPO_ROOT)}: no valid entries found")
@@ -448,6 +510,9 @@ def main() -> int:
         if behavior not in {"domain", "ipcidr"}:
             raise ValueError(f"sources.json '{name}': invalid behavior {behavior!r}")
 
+        filter_regex_str = spec.get("filter_regex")
+        filter_re = re.compile(filter_regex_str, re.IGNORECASE) if filter_regex_str else None
+
         include_files = [REPO_ROOT / p for p in spec.get("include", [])]
         exclude_files = [REPO_ROOT / p for p in spec.get("exclude", [])]
         for f in include_files + exclude_files:
@@ -464,27 +529,39 @@ def main() -> int:
             print(f"[OK] manifest entry '{name}' ({behavior}, remote fetch skipped)")
             continue
 
-        raw_entries: list[str] = []
+        remote_entries: list[str] = []
         for url in spec.get("urls", []):
-            print(f"[FETCH] {name} <- {url}")
-            raw_entries.extend(parse_raw_entries(fetch_url(url)))
+            cached = url in _URL_CACHE
+            print(f"[{'CACHE' if cached else 'FETCH'}] {name} <- {url}")
+            remote_entries.extend(parse_raw_entries(fetch_url(url), behavior=behavior))
 
+        if filter_re is not None:
+            remote_entries = [e for e in remote_entries if filter_re.search(e)]
+
+        raw_entries = list(remote_entries)
+        raw_entries.extend(spec.get("include_entries", []))
         for inc in include_files:
-            raw_entries.extend(parse_raw_entries(inc.read_text(encoding="utf-8")))
+            raw_entries.extend(parse_raw_entries(inc.read_text(encoding="utf-8"), behavior=behavior))
 
-        excludes: list[str] = []
+        excludes: list[str] = list(spec.get("exclude_entries", []))
         for exc in exclude_files:
-            excludes.extend(parse_raw_entries(exc.read_text(encoding="utf-8")))
+            excludes.extend(parse_raw_entries(exc.read_text(encoding="utf-8"), behavior=behavior))
 
         if behavior == "domain":
             default_suffix = spec.get("default_suffix", True)
             entries = normalize_domain_entries(
-                raw_entries, excludes=excludes, default_suffix=default_suffix, strict=False
+                raw_entries,
+                excludes=excludes,
+                default_suffix=default_suffix,
+                strict=False,
+                label=name,
             )
         else:
             exclude_set = set(normalize_ipcidr_entries(excludes, strict=True)) if excludes else set()
             entries = [
-                e for e in normalize_ipcidr_entries(raw_entries, strict=False) if e not in exclude_set
+                e
+                for e in normalize_ipcidr_entries(raw_entries, strict=False, label=name)
+                if e not in exclude_set
             ]
 
         if not entries:
