@@ -1,0 +1,119 @@
+# Приложения для работы в локальной сети (LAN / Wi-Fi / умный дом / роутеры / стриминг)
+# Формат: Mihomo rule-provider (behavior: classical)
+#
+# Примечания по платформам:
+# - Windows:       Имя исполняемого файла (.exe).
+# - Linux / macOS: Имя нативного бинарника (или бинарника внутри .app/Contents/MacOS/).
+# - Android:       Имя пакета приложения (Application ID).
+# - iOS:           PROCESS-NAME не поддерживается (ограничение Apple NetworkExtension).
+# - В Mihomo сравнение PROCESS-NAME регистронезависимо.
+
+payload:
+  # === Интеграция устройств и обмен файлами по LAN ===
+
+  # KDE Connect
+  - PROCESS-NAME,org.kde.kdeconnect_tp # Android
+  - PROCESS-NAME,kdeconnectd # Linux/macOS
+  - PROCESS-NAME,kdeconnectd.exe # Windows
+  - PROCESS-NAME,kdeconnect-app # Linux/macOS
+  - PROCESS-NAME,kdeconnect-app.exe # Windows
+
+  # LocalSend
+  - PROCESS-NAME,org.localsend.localsend_app # Android
+  - PROCESS-NAME,localsend_app.exe # Windows
+  - PROCESS-NAME,localsend_app # Linux
+  - PROCESS-NAME,LocalSend # Linux/macOS
+
+  # Syncthing
+  - PROCESS-NAME,com.nutomic.syncthingandroid # Android (Official)
+  - PROCESS-NAME,com.github.catfriend1.syncthingandroid # Android (Syncthing-Fork)
+  - PROCESS-NAME,syncthing.exe # Windows
+  - PROCESS-NAME,syncthing # Linux/macOS
+
+  # === Веб-камера, микрофон и второй экран по Wi-Fi ===
+
+  # DroidCam / DroidCam OBS
+  - PROCESS-NAME,com.dev47apps.obsdroidcam # Android (DroidCam OBS)
+  - PROCESS-NAME,com.dev47apps.droidcam # Android (DroidCam)
+  - PROCESS-NAME,com.dev47apps.droidcamx # Android (DroidCamX Pro)
+  - PROCESS-NAME,DroidCamApp.exe # Windows
+  - PROCESS-NAME,DroidCamClient.exe # Windows
+  - PROCESS-NAME,droidcam # Linux
+  - PROCESS-NAME,droidcam-cli # Linux
+
+  # Iriun Webcam
+  - PROCESS-NAME,com.jacksoftw.webcam # Android
+  - PROCESS-NAME,IriunWebcam.exe # Windows
+  - PROCESS-NAME,iriunwebcam # Linux/macOS
+
+  # WO Mic
+  - PROCESS-NAME,com.wo.voice2 # Android
+  - PROCESS-NAME,WOMicClient.exe # Windows
+
+  # spacedesk / SuperDisplay
+  - PROCESS-NAME,ph.spacedesk.beta # Android (spacedesk)
+  - PROCESS-NAME,com.kelocube.mirrorclient # Android (SuperDisplay)
+
+  # === Локальный стриминг и удалённое управление ПК ===
+
+  # Moonlight / Artemis (клиенты) & Sunshine (хост)
+  - PROCESS-NAME,com.limelight # Android (Moonlight)
+  - PROCESS-NAME,com.limelight.noir # Android (Artemis / Moonlight Noir)
+  - PROCESS-NAME,Moonlight.exe # Windows
+  - PROCESS-NAME,Moonlight # macOS/Linux
+  - PROCESS-NAME,sunshine.exe # Windows
+  - PROCESS-NAME,sunshine # Linux/macOS
+
+  # Unified Remote
+  - PROCESS-NAME,com.Relmtech.Remote # Android (Free)
+  - PROCESS-NAME,com.Relmtech.RemotePaid # Android (Full)
+  - PROCESS-NAME,RemoteServerWin.exe # Windows
+  - PROCESS-NAME,urserver # Linux/macOS
+
+  # Wake-on-LAN
+  - PROCESS-NAME,com.sasas991.wolpanel # Android (WoL Panel)
+  - PROCESS-NAME,co.uk.mrwebb.wakeonlan # Android (Wake On Lan by Mike Webb)
+  - PROCESS-NAME,net.mafro.android.wakeonlan # Android (Wake On Lan)
+  - PROCESS-NAME,com.wolon.app # Android (WolOn)
+
+  # === Умный дом, локальные медиасерверы и пульты ===
+
+  # Home Assistant
+  - PROCESS-NAME,io.homeassistant.companion.android # Android
+  - PROCESS-NAME,io.homeassistant.companion.android.minimal # Android (Minimal / F-Droid)
+
+  # Jellyfin / Plex / Kodi Remote
+  - PROCESS-NAME,org.jellyfin.mobile # Android (Jellyfin)
+  - PROCESS-NAME,org.jellyfin.androidtv # Android TV (Jellyfin)
+  - PROCESS-NAME,com.plexapp.android # Android (Plex)
+  - PROCESS-NAME,org.xbmc.kore # Android (Kore — Kodi Remote)
+  - PROCESS-NAME,org.leetzone.android.yatsewidgetfree # Android (Yatse — Kodi Remote)
+
+  # === Роутеры и сетевые утилиты ===
+
+  # Keenetic
+  - PROCESS-NAME,com.keenetic.kn # Android (Keenetic)
+  - PROCESS-NAME,com.ndmsystems.remote # Android (My.Keenetic legacy)
+
+  # MikroTik
+  - PROCESS-NAME,com.mikrotik.android.tikapp # Android (MikroTik Pro)
+  - PROCESS-NAME,com.mikrotik.android.mikroTikhome # Android (MikroTik Home)
+
+  # TP-Link / ASUS / Ubiquiti / Fing
+  - PROCESS-NAME,com.tplink.tether # Android (TP-Link Tether)
+  - PROCESS-NAME,com.asus.router # Android (ASUS Router)
+  - PROCESS-NAME,com.ubnt.easyunifi # Android (UniFi Network)
+  - PROCESS-NAME,com.ubnt.usurvey # Android (WiFiman)
+  - PROCESS-NAME,com.overlook.android.fing # Android (Fing)
+
+  # === Mesh / VPN ===
+
+  # Tailscale
+  - PROCESS-NAME,com.tailscale.ipn # Android
+  - PROCESS-NAME,tailscaled.exe # Windows
+  - PROCESS-NAME,tailscaled # Linux/macOS
+
+  # ZeroTier
+  - PROCESS-NAME,com.zerotier.one # Android
+  - PROCESS-NAME,zerotier-one_x64.exe # Windows
+  - PROCESS-NAME,zerotier-one # Linux/macOS
